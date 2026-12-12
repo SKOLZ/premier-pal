@@ -77,6 +77,14 @@ Premier Pal helps tournament organizers schedule and manage 6 or 7-week Valorant
 
 The bot will automatically schedule reminders for every Monday of the tournament, with division-specific match schedules.
 
+## Manual Reconnect
+
+If the bot loses its Discord connection, trigger a reconnect (replace the URL and use your `RECONNECT_SECRET`):
+
+```bash
+curl -X POST https://your-server.com/reconnect -H "Authorization: Bearer YOUR_SECRET"
+```
+
 ## Project Structure
 
 ```

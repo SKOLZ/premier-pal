@@ -1,16 +1,20 @@
 import express, { type Request, type Response } from 'express';
 import type { Client } from 'discord.js';
 import { TournamentReminder } from './api/tournamentReminder';
+import { requireReconnectSecret } from './middleware/requireReconnectSecret';
+import { verifyQstashSignature } from './middleware/verifyQstashSignature';
 
 export const startServer = (discordClient: Client) => {
   const app = express();
   const port = process.env.PORT || 3000;
 
-  // Middleware
-  app.use(express.json());
-
   // Tournament reminder endpoint
-  app.post('/tournament-reminder', TournamentReminder(discordClient));
+  app.post(
+    '/tournament-reminder',
+    express.raw({ type: '*/*' }),
+    verifyQstashSignature,
+    TournamentReminder(discordClient),
+  );
 
   // Health check endpoint
   app.get('/health', (req: Request, res: Response) => {
@@ -24,11 +28,14 @@ export const startServer = (discordClient: Client) => {
   });
 
   // Reconnect endpoint
-  app.post('/reconnect', async (req: Request, res: Response) => {
+  app.post('/reconnect', requireReconnectSecret, async (req, res) => {
     try {
       console.log(`[${new Date().toISOString()}] Manual reconnect requested`);
       await discordClient.destroy();
-      await discordClient.login(process.env.DISCORD_TOKEN);
+      // discord.js never clears this flag, which would make the next destroy()
+      // leave the gateway connection open.
+      Reflect.set(discordClient.ws, 'destroyed', false);
+      await discordClient.login(process.env.BOT_TOKEN);
       res.json({
         status: 'success',
         message: 'Bot reconnected successfully',

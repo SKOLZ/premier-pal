@@ -56,6 +56,9 @@ Premier Pal helps tournament organizers schedule and manage 6 or 7-week Valorant
    QSTASH_TOKEN=your_upstash_qstash_token
    WEBHOOK_URL=https://your-server.com
    PORT=3000
+   QSTASH_CURRENT_SIGNING_KEY=your_qstash_current_signing_key
+   QSTASH_NEXT_SIGNING_KEY=your_qstash_next_signing_key
+   RECONNECT_SECRET=a_long_random_string
    ```
 
 3. **Start the bot**:
@@ -73,6 +76,14 @@ Premier Pal helps tournament organizers schedule and manage 6 or 7-week Valorant
 6. Choose a role to be tagged in weekly reminders
 
 The bot will automatically schedule reminders for every Monday of the tournament, with division-specific match schedules.
+
+## Manual Reconnect
+
+If the bot loses its Discord connection, trigger a reconnect (replace the URL and use your `RECONNECT_SECRET`):
+
+```bash
+curl -X POST https://your-server.com/reconnect -H "Authorization: Bearer YOUR_SECRET"
+```
 
 ## Project Structure
 
